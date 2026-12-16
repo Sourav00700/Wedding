@@ -1,0 +1,1 @@
+Put couple-1.jpg, couple-2.jpg and couple-3.jpg in this folder, or change the paths in src/data.js.
