@@ -15,9 +15,11 @@ function countdownParts() {
 
 function App() {
   const [opened, setOpened] = useState(false);
+  const [cutStarted, setCutStarted] = useState(false);
   const [bellRung, setBellRung] = useState(false);
   const [time, setTime] = useState(countdownParts);
   const [musicOn, setMusicOn] = useState(false);
+  const [musicError, setMusicError] = useState("");
   const [activePhoto, setActivePhoto] = useState(null);
   const audioRef = useRef(null);
 
@@ -29,17 +31,30 @@ function App() {
   async function toggleMusic() {
     const audio = audioRef.current;
     if (!audio) return;
-    if (musicOn) {
+
+    if (!audio.paused) {
       audio.pause();
       setMusicOn(false);
-    } else {
-      try {
-        await audio.play();
-        setMusicOn(true);
-      } catch {
-        alert("Add your MP3 file at public/music/wedding-song.mp3, then tap play again.");
-      }
+      setMusicError("");
+      return;
     }
+
+    try {
+      audio.volume = 0.65;
+      await audio.play();
+      setMusicOn(true);
+      setMusicError("");
+    } catch (error) {
+      console.error("Wedding music playback failed:", error);
+      setMusicOn(false);
+      setMusicError("Music could not play. Check that the MP3 exists at public" + wedding.musicFile + " and that the file is a valid MP3.");
+    }
+  }
+
+  function cutThread() {
+    if (cutStarted || opened) return;
+    setCutStarted(true);
+    window.setTimeout(() => setOpened(true), 950);
   }
 
   function addToCalendar() {
@@ -63,22 +78,44 @@ function App() {
 
   return (
     <main>
-      <audio ref={audioRef} src={wedding.musicFile} loop />
+      <audio
+        ref={audioRef}
+        src={wedding.musicFile}
+        preload="auto"
+        loop
+        onPlay={() => { setMusicOn(true); setMusicError(""); }}
+        onPause={() => setMusicOn(false)}
+        onError={() => {
+          setMusicOn(false);
+          setMusicError("Audio file could not be loaded. Check the filename and path in src/data.js.");
+        }}
+      />
       <button className="music-toggle" onClick={toggleMusic} aria-label="Toggle background music">
         {musicOn ? <Volume2 size={17}/> : <VolumeX size={17}/>}
         <span>{musicOn ? "Music on" : "Music off"}</span>
       </button>
+      {musicError && <p className="music-error" role="status">{musicError}</p>}
 
       {!opened && (
-        <section className="cover-screen">
+        <section className={`cover-screen ${cutStarted ? "cover-cutting" : ""}`}>
           <div className="cover-ornament">✧　❋　✧</div>
           <p className="eyebrow">YOU ARE CORDIALLY INVITED</p>
           <div className="cover-monogram">{wedding.groom.charAt(0)} <i>&</i> {wedding.bride.charAt(0)}</div>
           <h1>Wedding<br/><em>Invitation</em></h1>
           <p className="cover-names">{wedding.groom} <span>♥</span> {wedding.bride}</p>
-          <div className="thread-wrap"><div className="thread"></div><span>✦</span></div>
-          <button className="gold-button" onClick={() => setOpened(true)}>Cut the sacred thread <span>↗</span></button>
-          <p className="tiny-note">TAP TO OPEN YOUR INVITATION</p>
+          <button
+            className={`thread-cut ${cutStarted ? "is-cut" : ""}`}
+            onClick={cutThread}
+            disabled={cutStarted}
+            aria-label="Cut the sacred ribbon to open the invitation"
+          >
+            <span className="ribbon-piece ribbon-piece-left" />
+            <span className="ribbon-piece ribbon-piece-right" />
+            <span className="ribbon-knot">✦</span>
+            <span className="ribbon-scissors">✂</span>
+            <span className="ribbon-instruction">CUT THE SACRED RIBBON</span>
+          </button>
+          <p className="tiny-note">TAP THE RIBBON TO OPEN YOUR INVITATION</p>
           <div className="cover-footer">WITH LOVE & BLESSINGS FROM OUR FAMILIES</div>
         </section>
       )}

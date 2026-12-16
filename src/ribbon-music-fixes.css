@@ -1,0 +1,115 @@
+/* Add this block to the END of your existing src/styles.css */
+
+/* Music error message: explains missing/invalid audio rather than failing silently. */
+.music-error {
+  position: fixed;
+  z-index: 30;
+  top: 58px;
+  right: 20px;
+  max-width: min(320px, calc(100vw - 40px));
+  padding: 10px 12px;
+  color: #fff2df;
+  background: #4a211b;
+  border: 1px solid #d7b77a;
+  font-size: 12px;
+  line-height: 1.5;
+  box-shadow: 0 8px 24px #0005;
+}
+
+/* Interactive cut-ribbon replacing the old decorative vertical thread. */
+.thread-cut {
+  position: relative;
+  display: block;
+  width: min(340px, 82vw);
+  height: 104px;
+  margin: 20px auto 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.thread-cut:disabled { cursor: default; }
+.ribbon-piece {
+  position: absolute;
+  top: 24px;
+  width: 52%;
+  height: 38px;
+  background: linear-gradient(180deg, #f2d99f 0%, #c49a55 48%, #8d612d 100%);
+  box-shadow: 0 5px 10px #0005, inset 0 2px 2px #fff8;
+  transition: transform .85s cubic-bezier(.2,.8,.2,1), opacity .85s;
+}
+.ribbon-piece-left {
+  left: 0;
+  clip-path: polygon(0 0,100% 0,92% 50%,100% 100%,0 100%);
+}
+.ribbon-piece-right {
+  right: 0;
+  clip-path: polygon(0 0,100% 0,100% 100%,0 100%,8% 50%);
+}
+.ribbon-knot {
+  position: absolute;
+  z-index: 2;
+  top: 27px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #fff0cf;
+  font-size: 23px;
+  text-shadow: 0 2px 5px #0009;
+}
+.ribbon-scissors {
+  position: absolute;
+  z-index: 3;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-18deg);
+  color: #f8e9cc;
+  font-size: 31px;
+  opacity: 0;
+  text-shadow: 0 2px 5px #0009;
+  transition: transform .3s, opacity .3s;
+}
+.thread-cut:hover .ribbon-scissors,
+.thread-cut:focus-visible .ribbon-scissors {
+  opacity: 1;
+  transform: translateX(-50%) rotate(-35deg) scale(1.12);
+}
+.ribbon-instruction {
+  position: absolute;
+  top: 73px;
+  left: 0;
+  width: 100%;
+  color: #d7b77a;
+  font-size: 9px;
+  letter-spacing: .2em;
+  text-align: center;
+}
+.thread-cut.is-cut .ribbon-piece-left {
+  transform: translate(-135px,-28px) rotate(-25deg);
+  opacity: 0;
+}
+.thread-cut.is-cut .ribbon-piece-right {
+  transform: translate(135px,28px) rotate(25deg);
+  opacity: 0;
+}
+.thread-cut.is-cut .ribbon-knot,
+.thread-cut.is-cut .ribbon-scissors,
+.thread-cut.is-cut .ribbon-instruction {
+  opacity: 0;
+}
+.cover-cutting .cover-ornament,
+.cover-cutting .eyebrow,
+.cover-cutting .cover-monogram,
+.cover-cutting h1,
+.cover-cutting .cover-names,
+.cover-cutting .tiny-note {
+  animation: invitationFade .9s ease forwards;
+}
+@keyframes invitationFade {
+  to { opacity: 0; transform: translateY(-8px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ribbon-piece, .ribbon-scissors, .cover-cutting * {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}
