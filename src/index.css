@@ -1,0 +1,30 @@
+:root {
+  --bg: #faf7f2;
+  --surface: #ffffff;
+  --ink: #241e1a;
+  --muted: #6b5e55;
+  --accent: #8c4a32;
+  --accent-soft: #f2e6df;
+  --border: #e6ddd3;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Plus Jakarta Sans", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3,
+.serif {
+  font-family: "Cormorant Garamond", serif;
+  font-weight: 600;
+}
